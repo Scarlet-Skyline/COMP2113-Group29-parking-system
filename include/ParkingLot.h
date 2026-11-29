@@ -137,7 +137,7 @@ public:
      *                 receipt), which is what UserMenu currently passes.
      */
     ExitResult exitVehicle(const std::string &plate, const DateTime &now,
-                           double purchase = 0.0);
+                           double purchase);
 
     /**
      * @brief Remove a vehicle from the waiting queue (outline module 5).
