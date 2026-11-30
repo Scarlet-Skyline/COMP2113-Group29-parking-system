@@ -35,6 +35,19 @@ namespace
         std::this_thread::sleep_for(std::chrono::seconds(seconds));
     }
 
+    // Wait until the user presses 0 (same as in AdminMenu.cpp)
+    void waitForReturn()
+    {
+        std::cout << "\nPress 0 to return to menu: ";
+        std::string line;
+        while (std::getline(std::cin, line))
+        {
+            if (line == "0")
+                break;
+            std::cout << "Please press 0 to return to menu: ";
+        }
+    }
+
     /**
      * @brief Check whether the splash animation should be shown.
      *        Setting the environment variable SKIP_SPLASH=1 disables it,
@@ -214,6 +227,7 @@ int main()
 
         default:
             std::cout << "Invalid choice. Please enter 0, 1, or 2.\n";
+            waitForReturn();
             break;
         }
     }

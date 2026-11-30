@@ -230,6 +230,7 @@ namespace AdminMenu
                 break;
             default:
                 std::cout << "Invalid choice. Please enter 0-3.\n";
+                waitForReturn();
                 break;
             }
         }
