@@ -31,110 +31,147 @@ DateTime timeTToDateTime(std::time_t t)
     return d;
 }
 
+// Write a time as "<y> <m> <d> <h> <min>".
+void writeTime(std::ostream &out, const DateTime &d)
+{
+    out << d.year << ' ' << d.month << ' ' << d.day << ' '
+        << d.hour << ' ' << d.minute;
+}
+
+// Read a time written by writeTime(). Returns false if a number is missing.
+bool readTime(std::istream &in, DateTime &d)
+{
+    in >> d.year >> d.month >> d.day >> d.hour >> d.minute;
+    return !in.fail();
+}
+
+// Read "<plate> <time>" lines from one file. If queued is true the cars go
+// back into the waiting queue, otherwise into the parking spaces.
+// Returns false if the file could not be opened.
+bool loadVehicles(ParkingLot &lot, const std::string &path, bool queued)
+{
+    std::ifstream in(path);
+    if (!in)
+    {
+        return false;
+    }
+
+    std::string line;
+    while (std::getline(in, line))
+    {
+        std::istringstream iss(line);
+        std::string plate;
+        DateTime d{};
+        if (iss >> plate && readTime(iss, d))
+        {
+            if (queued)
+            {
+                lot.restoreQueuedVehicle(plate, d);
+            }
+            else
+            {
+                lot.restoreParkedVehicle(plate, d);
+            }
+        }
+    }
+    return true;
+}
+
+// Read the exit log file. Returns false if the file could not be opened.
+bool loadExitLog(ParkingLot &lot, const std::string &path)
+{
+    std::ifstream in(path);
+    if (!in)
+    {
+        return false;
+    }
+
+    std::string line;
+    while (std::getline(in, line))
+    {
+        std::istringstream iss(line);
+        std::string plate;
+        DateTime e{}, x{};
+        double fee = 0.0;
+        if (iss >> plate && readTime(iss, e) && readTime(iss, x) && iss >> fee)
+        {
+            ExitRecord r;
+            r.licensePlate = plate;
+            r.entryTime    = toTimeT(e);
+            r.exitTime     = toTimeT(x);
+            r.fee          = fee;
+            lot.restoreExitRecord(r);
+        }
+    }
+    return true;
+}
+
 } // namespace
 
 namespace Persistence
 {
 
-bool save(const ParkingLot &lot, const std::string &path)
+bool save(const ParkingLot &lot, const std::string &dir)
 {
-    std::ofstream out(path);
-    if (!out)
+    std::ofstream parked(dir + "/parked_vehicles.txt");
+    std::ofstream waiting(dir + "/waiting_queue.txt");
+    std::ofstream exits(dir + "/exit_log.txt");
+    if (!parked || !waiting || !exits)
     {
         return false;
     }
 
     for (const VehicleInfo &v : lot.getParkedSnapshot())
     {
-        out << "P " << v.plate << ' '
-            << v.when.year   << ' ' << v.when.month  << ' ' << v.when.day   << ' '
-            << v.when.hour   << ' ' << v.when.minute << '\n';
+        parked << v.plate << ' ';
+        writeTime(parked, v.when);
+        parked << '\n';
     }
 
+    // getWaitingSnapshot() starts from the front of the queue.
     for (const VehicleInfo &v : lot.getWaitingSnapshot())
     {
-        out << "Q " << v.plate << ' '
-            << v.when.year   << ' ' << v.when.month  << ' ' << v.when.day   << ' '
-            << v.when.hour   << ' ' << v.when.minute << '\n';
+        waiting << v.plate << ' ';
+        writeTime(waiting, v.when);
+        waiting << '\n';
     }
 
     // sortedExitRecords() walks the stack and returns earliest-first, which
     // is exactly what we want to write out.
     for (const ExitRecord &r : lot.sortedExitRecords())
     {
-        const DateTime e = timeTToDateTime(r.entryTime);
-        const DateTime x = timeTToDateTime(r.exitTime);
-        out << "E " << r.licensePlate << ' '
-            << e.year << ' ' << e.month << ' ' << e.day << ' ' << e.hour << ' ' << e.minute << ' '
-            << x.year << ' ' << x.month << ' ' << x.day << ' ' << x.hour << ' ' << x.minute << ' '
-            << r.fee << '\n';
+        exits << r.licensePlate << ' ';
+        writeTime(exits, timeTToDateTime(r.entryTime));
+        exits << ' ';
+        writeTime(exits, timeTToDateTime(r.exitTime));
+        exits << ' ' << r.fee << '\n';
     }
 
-    return static_cast<bool>(out);
+    // close() flushes the files, so a write error shows up here.
+    parked.close();
+    waiting.close();
+    exits.close();
+    return !parked.fail() && !waiting.fail() && !exits.fail();
 }
 
-bool load(ParkingLot &lot, const std::string &path)
+bool load(ParkingLot &lot, const std::string &dir)
 {
-    std::ifstream in(path);
-    if (!in)
+    // Each file is optional. Parked cars must be loaded before the queue so
+    // the capacity check in restoreParkedVehicle() is right.
+    bool found = false;
+    if (loadVehicles(lot, dir + "/parked_vehicles.txt", false))
     {
-        return false; // no file -> nothing to load, not an error
+        found = true;
     }
-
-    std::string line;
-    while (std::getline(in, line))
+    if (loadVehicles(lot, dir + "/waiting_queue.txt", true))
     {
-        if (line.empty())
-        {
-            continue;
-        }
-
-        std::istringstream iss(line);
-        char kind = '\0';
-        iss >> kind;
-
-        if (kind == 'P')
-        {
-            std::string plate;
-            DateTime d{};
-            if (iss >> plate
-                    >> d.year >> d.month >> d.day >> d.hour >> d.minute)
-            {
-                lot.restoreParkedVehicle(plate, d);
-            }
-        }
-        else if (kind == 'Q')
-        {
-            std::string plate;
-            DateTime d{};
-            if (iss >> plate
-                    >> d.year >> d.month >> d.day >> d.hour >> d.minute)
-            {
-                lot.restoreQueuedVehicle(plate, d);
-            }
-        }
-        else if (kind == 'E')
-        {
-            std::string plate;
-            DateTime e{}, x{};
-            double fee = 0.0;
-            if (iss >> plate
-                    >> e.year >> e.month >> e.day >> e.hour >> e.minute
-                    >> x.year >> x.month >> x.day >> x.hour >> x.minute
-                    >> fee)
-            {
-                ExitRecord r;
-                r.licensePlate = plate;
-                r.entryTime    = toTimeT(e);
-                r.exitTime     = toTimeT(x);
-                r.fee          = fee;
-                lot.restoreExitRecord(r);
-            }
-        }
-        // Any other first character is silently ignored.
+        found = true;
     }
-
-    return true;
+    if (loadExitLog(lot, dir + "/exit_log.txt"))
+    {
+        found = true;
+    }
+    return found;
 }
 
 } // namespace Persistence

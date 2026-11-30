@@ -151,10 +151,10 @@ namespace
      */
     void saveQuietly(const ParkingLot &lot)
     {
-        if (!Persistence::save(lot, DATA_FILE))
+        if (!Persistence::save(lot))
         {
-            std::cerr << "[Warning] Failed to save parking lot data to \""
-                      << DATA_FILE << "\".\n";
+            std::cerr << "[Warning] Failed to save parking lot data to folder \""
+                      << dataDir << "\".\n";
         }
     }
 
@@ -168,7 +168,7 @@ int main()
     // ---------- Load persistent data ----------
     ParkingLot lot(DEFAULT_CAPACITY);
 
-    if (!Persistence::load(lot, DATA_FILE))
+    if (!Persistence::load(lot))
     {
         std::cout << "[Info] No existing data loaded. "
                   << "Starting with an empty parking lot.\n";
@@ -219,7 +219,7 @@ int main()
     }
 
     // ---------- Final save before exit ----------
-    if (Persistence::save(lot, DATA_FILE))
+    if (Persistence::save(lot))
     {
         std::cout << "Parking lot data saved. Goodbye.\n";
     }

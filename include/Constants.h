@@ -6,7 +6,7 @@
 constexpr const char *ADMIN_PASSWORD = "COMP2113_G29_Parking";
 
 // Persistence / main
-constexpr const char *DATA_FILE = "parking_data.txt";
+constexpr const char *dataDir = "data";
 constexpr int DEFAULT_CAPACITY = 10;
 
 // FeeCalculator constants (moved out of the header so there is only one
