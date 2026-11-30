@@ -7,7 +7,8 @@
  *
  * Rejects: empty or longer than MAX_LEN (blanks count), leading/trailing
  * blank, two blanks in a row, "VV", any of I/O/Q, any character other than
- * A-Z, 0-9 and blank, and five or more identical characters in a row.
+ * A-Z, 0-9 and blank, no letter at all (e.g. "1234"), and five or more
+ * identical characters in a row.
  * Based on Hong Kong vehicle plates rules
  * @param plate Plate text. Must already be upper case, so call
  *              normalize_plate() first; "ab1" is rejected.
@@ -26,6 +27,15 @@ bool validate_plate(const std::string &plate){
                 || !(std::isupper(c) || std::isdigit(c) || c == ' ')) {
                 return false;
             }
+        }
+        bool has_letter = false;
+        for (int i = 0; i < len; i++){  //at least one letter
+            if (std::isupper(static_cast<unsigned char>(plate[i]))){
+                has_letter = true;
+            }
+        }
+        if (!has_letter){
+            return false;
         }
         char prev = plate[0];
         for (int i = 1; i < len; i++){  //no consecutive blanks and two V.
