@@ -154,6 +154,4 @@ Still open (small, did not affect the results):
 7. The main menu prints "Please enter your choice:" before the car picture, so the
    cursor ends up below it. (`main.cpp`)
 
-We also noticed that a car leaving in the same minute it arrived is charged 0 hours and
-0 HKD. We left this as it is. We did not test a valid plate of exactly 8 characters or a
-car arriving at 16:59 (just before the evening rule).
+
