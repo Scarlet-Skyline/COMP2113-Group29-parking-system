@@ -6,6 +6,7 @@
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <cmath>
 
 namespace
 {
@@ -59,6 +60,24 @@ namespace
         std::string line;
         std::getline(std::cin, line);
         return line;
+    }
+
+    bool readPurchase(double &purchase){
+        std::cout << "Enter purchase amount in HKD (0 if none): ";
+        std::string line = readLine();
+        try{
+            std::size_t pos = 0;
+            double value = std::stod(line, &pos);
+            if (pos != line.size() || !std::isfinite(value) || value < 0){
+                return false;
+            }
+            purchase = value;
+            return true;
+        }
+        catch (...)
+        {
+            return false;
+        }
     }
 
     void printUserMenu()
@@ -134,13 +153,26 @@ namespace
                          "Expected 2-3 uppercase letters followed by 1-4 digits.\n";
             return;
         }
+        if (!lot.isParked(plate))
+        {
+            std::cout << "Vehicle has not entered. "
+                         "Please enter the correct plate number.\n";
+            return;
+        }
+
+        double purchase = 0.0;
+        if (!readPurchase(purchase))
+        {
+            std::cout << "Invalid purchase amount. Exit cancelled.\n";
+            return;
+        }
 
         DateTime when = getCurrentDateTime();
 
         std::cout << "System Time: " << when.day << "/" << when.month << "/" << when.year
                   << " " << when.hour << ":" << (when.minute < 10 ? "0" : "") << when.minute << "\n";
 
-        ExitResult r = lot.exitVehicle(plate, when);
+        ExitResult r = lot.exitVehicle(plate, when, purchase);
 
         switch (r.status)
         {
