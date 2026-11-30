@@ -31,6 +31,32 @@ DateTime timeTToDateTime(std::time_t t)
     return d;
 }
 
+// A plate like "EF 99" is saved as "EF_99" so >> reads it as one word.
+// '_' is never in a valid plate, so this is safe to undo when loading.
+std::string plateToFile(std::string plate)
+{
+    for (std::size_t i = 0; i < plate.size(); ++i)
+    {
+        if (plate[i] == ' ')
+        {
+            plate[i] = '_';
+        }
+    }
+    return plate;
+}
+
+std::string plateFromFile(std::string plate)
+{
+    for (std::size_t i = 0; i < plate.size(); ++i)
+    {
+        if (plate[i] == '_')
+        {
+            plate[i] = ' ';
+        }
+    }
+    return plate;
+}
+
 } // namespace
 
 namespace Persistence
@@ -46,14 +72,14 @@ bool save(const ParkingLot &lot, const std::string &path)
 
     for (const VehicleInfo &v : lot.getParkedSnapshot())
     {
-        out << "P " << v.plate << ' '
+        out << "P " << plateToFile(v.plate) << ' '
             << v.when.year   << ' ' << v.when.month  << ' ' << v.when.day   << ' '
             << v.when.hour   << ' ' << v.when.minute << '\n';
     }
 
     for (const VehicleInfo &v : lot.getWaitingSnapshot())
     {
-        out << "Q " << v.plate << ' '
+        out << "Q " << plateToFile(v.plate) << ' '
             << v.when.year   << ' ' << v.when.month  << ' ' << v.when.day   << ' '
             << v.when.hour   << ' ' << v.when.minute << '\n';
     }
@@ -64,7 +90,7 @@ bool save(const ParkingLot &lot, const std::string &path)
     {
         const DateTime e = timeTToDateTime(r.entryTime);
         const DateTime x = timeTToDateTime(r.exitTime);
-        out << "E " << r.licensePlate << ' '
+        out << "E " << plateToFile(r.licensePlate) << ' '
             << e.year << ' ' << e.month << ' ' << e.day << ' ' << e.hour << ' ' << e.minute << ' '
             << x.year << ' ' << x.month << ' ' << x.day << ' ' << x.hour << ' ' << x.minute << ' '
             << r.fee << '\n';
@@ -100,7 +126,7 @@ bool load(ParkingLot &lot, const std::string &path)
             if (iss >> plate
                     >> d.year >> d.month >> d.day >> d.hour >> d.minute)
             {
-                lot.restoreParkedVehicle(plate, d);
+                lot.restoreParkedVehicle(plateFromFile(plate), d);
             }
         }
         else if (kind == 'Q')
@@ -110,7 +136,7 @@ bool load(ParkingLot &lot, const std::string &path)
             if (iss >> plate
                     >> d.year >> d.month >> d.day >> d.hour >> d.minute)
             {
-                lot.restoreQueuedVehicle(plate, d);
+                lot.restoreQueuedVehicle(plateFromFile(plate), d);
             }
         }
         else if (kind == 'E')
@@ -124,7 +150,7 @@ bool load(ParkingLot &lot, const std::string &path)
                     >> fee)
             {
                 ExitRecord r;
-                r.licensePlate = plate;
+                r.licensePlate = plateFromFile(plate);
                 r.entryTime    = toTimeT(e);
                 r.exitTime     = toTimeT(x);
                 r.fee          = fee;
