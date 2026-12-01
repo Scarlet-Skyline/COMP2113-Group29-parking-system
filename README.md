@@ -1,6 +1,6 @@
-# Parking Lot Management System
+## Parking Lot Management System
 
-COMP2113 group project, Group 29.
+|COMP2113 group project, Group 29|
 
 A text-based parking lot system written in C++. It keeps track of which cars are parked,
 puts cars in a waiting queue when the car park is full, works out the parking fee when a
@@ -14,7 +14,7 @@ a file so nothing is lost when the program is closed.
 | Zhang Xiaoye | Scarlet-Skyline | Program structure, main.cpp, menus, Makefile, first version of saving/loading |
 | Cai Ka Yu (JC) | gwmjc | ParkingLot, exit log |
 | Fu Chit Wa (Albert) | FCW412 | Plate validation, fee calculation, Vehicle, time functions |
-| Temirlan Yedil | Temir2005 | Linux testing, testing report, bug fixes, documentation|
+| Temirlan Yedil | Temir2005 | Linux testing, testing report, bug fixes, documentation |
 | Lang Miaoyuan | Langmia1 | Documentation, learning materials |
 | Fu Guohao (John) | J66481 | Demo video |
 
