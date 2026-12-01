@@ -1,6 +1,6 @@
 ## Parking Lot Management System
 
-|COMP2113 group project, Group 29|
+COMP2113 group project, Group 29
 
 A text-based parking lot system written in C++. It keeps track of which cars are parked,
 puts cars in a waiting queue when the car park is full, works out the parking fee when a
