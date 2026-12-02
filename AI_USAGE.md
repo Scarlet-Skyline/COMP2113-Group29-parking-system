@@ -158,3 +158,71 @@ That matches the stated policy exactly: the threshold is a cliff (299.99 earns n
 ### One-line conclusion
 
 calculateAmount() implements the 消費金額 discount correctly — including the exact-threshold and short-stay edge cases — but the feature remains inert until UserMenu collects the amount and passes it to exitVehicle().
+
+**Context & Objective:**
+As our project grew in complexity, we needed to organize our files cleanly and manage the data flow between the User Interface (UI) and the core logic. We utilized AI to help us design a modular directory structure, map out module dependencies, and implement a safe data-view mechanism to prevent UI layers from directly manipulating the core data structures.
+
+**How AI Was Used:**
+
+Directory Structure & Dependency Mapping:
+We asked the AI to help us refactor our code into a professional project structure, resulting in the separation of include/ (header files), src/ (implementation files), and data/ (persistence storage). The AI helped us map out the exact dependency tree. For example, it clarified that main.cpp should act as the entry point linking AdminMenu, UserMenu, and Persistence, while core modules like ParkingLot only depend on logic components like ExitLog, TimeUtils, and FeeCalculator. This ensures a low-coupling architecture.
+
+Encapsulation via Snapshot Pattern:
+Our ParkingLot class internally stores vehicles using complex data structures like std::vector<std::unique_ptr<Vehicle>> and std::deque. We consulted the AI on how to safely display this data in the UI without exposing the underlying pointers or risking iterator invalidation. The AI guided us to implement a Snapshot Mechanism. Instead of passing the raw containers to UserMenu or AdminMenu, we created methods like getParkedSnapshot() and getWaitingSnapshot(). These functions convert the internal Vehicle objects into safe, lightweight VehicleInfo structs (and similarly return ExitRecord for the exit log), which are then passed to the UI for table printing.
+
+Separation of Concerns:
+The AI helped us ensure that UserMenu and AdminMenu act strictly as presentation layers. They request data via snapshots and call high-level methods like enterVehicle() or exitVehicle(), completely de
+
+**The following is the AI ​​chat history：**
+
+parking-system/
+├── Makefile
+├── README.md
+├── main.cpp
+├── include/
+│   ├── Constants.h
+│   ├── Vehicle.h
+│   ├── PlateValidator.h
+│   ├── TimeUtils.h
+│   ├── FeeCalculator.h
+│   ├── ExitRecord.h
+│   ├── ExitLog.h
+│   ├── ParkingLot.h
+│   ├── Persistence.h
+│   ├── AdminAuth.h
+│   ├── AdminMenu.h
+│   └── UserMenu.h
+├── src/
+│   ├── Vehicle.cpp
+│   ├── PlateValidator.cpp
+│   ├── TimeUtils.cpp
+│   ├── FeeCalculator.cpp
+│   ├── ExitLog.cpp
+│   ├── ParkingLot.cpp
+│   ├── Persistence.cpp
+│   ├── AdminAuth.cpp
+│   ├── AdminMenu.cpp
+│   └── UserMenu.cpp
+└── data/
+    ├── parked_vehicles.txt
+    ├── waiting_queue.txt
+    └── exit_log.txt
+main.cpp
+ ├── AdminMenu ──> AdminAuth
+ │        └────> ParkingLot ──> ExitLog / Vehicle / TimeUtils / FeeCalculator
+ ├── UserMenu ───────────────> ParkingLot
+ │        └────> PlateValidator
+ └── Persistence ────────────> ParkingLot / Vehicle / ExitRecord
+UserMenu / AdminMenu
+   │
+   │  ① 调 lot.getParkedSnapshot()        → 拿到 vector<VehicleInfo>
+   │  ② 调 lot.getWaitingSnapshot()       → 拿到 vector<VehicleInfo>
+   │  ③ 调 lot.getExitLog().sortedByExitTime() → 拿到 vector<ExitRecord>
+   ↓
+打印表格 / 显示状态
+
+而 ParkingLot 内部：
+   parkedVehicles : vector<unique_ptr<Vehicle>>   ← 真正存储
+   waitingQueue   : deque<unique_ptr<Vehicle>>    ← 真正存储
+   ↑
+   getXxxSnapshot() 把 Vehicle 转成 VehicleInfo 再交出去
