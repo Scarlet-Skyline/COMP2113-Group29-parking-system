@@ -33,26 +33,49 @@ https://youtu.be/DkkMoehEVos
   sorted by exit time, and clear the log.
 - All data is saved to `parking_data.txt` and loaded again the next time the program starts.
 
-## How to compile and run
+## How the coding requirements are implemented
 
-You need `g++` with C++17 support and `make`. We tested on the HKU CS academy server
-(Ubuntu 22.04, g++ 11.4).
+| Requirement | Where / how |
+|---|---|
+| Data structures | `std::vector<std::unique_ptr<Vehicle>>` for parked cars and `std::queue<std::unique_ptr<Vehicle>>` for the waiting queue (`ParkingLot.h`), `std::stack<ExitRecord>` for the exit log (`ExitLog.h`), copied into a `std::vector` and sorted with `std::sort` when the admin views it |
+| Dynamic memory | Each car is created with `new` and owned by a `std::unique_ptr` (`ParkingLot.cpp`), so it is deleted automatically when it leaves the car park; cars move from the queue to the car park with `std::move` |
+| File I/O | `Persistence.cpp`: `load()` reads `parking_data.txt` with `std::ifstream` and `std::istringstream` when the program starts; `save()` writes it with `std::ofstream` when leaving a menu and before the program exits |
+| Multi-file structure | Header files in `include/`, implementations in `src/`, `main.cpp` as the entry point, everything built with the `Makefile` |
+| Modular functions and menus | Main menu with User mode (entry, exit, cancel queue) and password-protected Admin mode (view cars and queue, view exit log, clear log); each feature is its own function |
+| Non-syllabus C++ topic | Smart pointers and move semantics (`std::unique_ptr`, `std::move`); explained with code from this project in `LEARNING_MATERIALS.md` |
 
-```
-make
-./parking_system.exe
-```
+## Header-only libraries
 
-The program shows a short intro animation (about 4 seconds) at the start. To skip it:
+None. The project only uses the C++ standard library.
 
-```
-SKIP_SPLASH=1 ./parking_system.exe
-```
+## How to compile and run (CS Academy server)
 
-`make clean` removes the compiled files.
+1. Log in to the CS Academy server (connect to HKUVPN first if you are off campus):
+   ```
+   ssh <your_cs_username>@academy11.cs.hku.hk
+   ```
+2. Clone the repository and go into the project folder:
+   ```
+   git clone https://github.com/Scarlet-Skyline/COMP2113-Group29-parking-system.git
+   cd COMP2113-Group29-parking-system
+   ```
+3. Compile with the Makefile (uses `g++ -std=c++17 -Wall -Wextra`):
+   ```
+   make
+   ```
+   The code also compiles with `g++ -pedantic-errors -std=c++17`.
+4. Run the program:
+   ```
+   ./parking_system.exe
+   ```
+   The program shows a short intro animation (about 4 seconds) at the start. To skip it:
+   ```
+   SKIP_SPLASH=1 ./parking_system.exe
+   ```
+5. `make clean` removes the compiled files.
 
-Run the program from the project folder, because it reads and writes `parking_data.txt`
-in the folder you start it from.
+We tested this on academy11 (Ubuntu 22.04, g++ 11.4). Run the program from the project
+folder, because it reads and writes `parking_data.txt` in the folder you start it from.
 
 ## How to use it
 
