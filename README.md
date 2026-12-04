@@ -9,14 +9,18 @@ a file so nothing is lost when the program is closed.
 
 ## Team
 
-| Name | GitHub | Main work |
-|------|--------|-----------|
-| Zhang Xiaoye | Scarlet-Skyline | Program structure, main.cpp, menus, Makefile, first version of saving/loading |
-| Cai Ka Yu (JC) | gwmjc | ParkingLot, exit log |
-| Fu Chit Wa (Albert) | FCW412 | Plate validation, fee calculation, Vehicle, time functions |
-| Temirlan Yedil | Temir2005 | Linux testing, testing report, bug fixes, documentation |
-| Lang Miaoyuan | Langmia1 | Documentation, learning materials |
-| Fu Guohao (John) | J66481 | Demo video |
+| Name | UID | GitHub | Main work |
+|------|-----|--------|-----------|
+| Zhang Xiaoye | 3036482254 | Scarlet-Skyline | Program structure, main.cpp, menus, Makefile, first version of saving/loading |
+| Cai Ka Yu (JC) | 3036220888 | gwmjc | ParkingLot, exit log |
+| Fu Chit Wa (Albert) | 3036590764 | FCW412 | Plate validation, fee calculation, Vehicle, time functions |
+| Temirlan Yedil | 3036384701 | Temir2005 | Linux testing, testing report, bug fixes, documentation |
+| Lang Miaoyuan | 3036662543 | Langmia1 | Documentation, learning materials |
+| Fu Guohao (John) | 3036696790 | J66481 | Demo video |
+
+## Demo video
+
+https://youtu.be/DkkMoehEVos
 
 ## Features
 
